@@ -278,6 +278,56 @@ class Taskflow : public FlowBuilder {
   void for_each_task(V&& visitor) const;
 
   /**
+  @brief queries if a task with the given name exists in this taskflow
+
+  @param name the name of the task to query
+
+  @return @c true if a task with the given name exists, @c false otherwise
+
+  This method checks if a task with the specified name exists in this taskflow.
+  The search is limited to the first-level tasks and does not recurse into
+  subflows or composed modules.
+
+  @code{.cpp}
+  tf::Taskflow taskflow;
+  auto task = taskflow.emplace([](){}).name("my_task");
+  
+  if (taskflow.has_task("my_task")) {
+    std::cout << "Task found!\n";
+  }
+  @endcode
+
+  @note If multiple tasks share the same name, this method returns @c true.
+  */
+  bool has_task(std::string_view name) const;
+
+  /**
+  @brief finds a task with the given name in this taskflow
+
+  @param name the name of the task to find
+
+  @return an optional containing the first matching task if found,
+          or std::nullopt if no task with the given name exists
+
+  This method searches for a task with the specified name in this taskflow.
+  The search is limited to the first-level tasks and does not recurse into
+  subflows or composed modules.
+
+  @code{.cpp}
+  tf::Taskflow taskflow;
+  auto task = taskflow.emplace([](){}).name("my_task");
+  
+  if (auto found = taskflow.find_task("my_task")) {
+    std::cout << "Found task: " << found->name() << '\n';
+  }
+  @endcode
+
+  @note If multiple tasks share the same name, this method returns
+        the first matching task encountered during traversal.
+  */
+  std::optional<tf::Task> find_task(std::string_view name) const;
+
+  /**
   @brief removes dependencies that go from task @c from to task @c to
 
   @param from from task (dependent)
@@ -403,6 +453,26 @@ void Taskflow::for_each_task(V&& visitor) const {
   for(auto itr = _graph.begin(); itr != _graph.end(); ++itr) {
     visitor(Task(*itr));
   }
+}
+
+// Function: has_task
+inline bool Taskflow::has_task(std::string_view name) const {
+  for(auto itr = _graph.begin(); itr != _graph.end(); ++itr) {
+    if((*itr)->name() == name) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Function: find_task
+inline std::optional<tf::Task> Taskflow::find_task(std::string_view name) const {
+  for(auto itr = _graph.begin(); itr != _graph.end(); ++itr) {
+    if((*itr)->name() == name) {
+      return Task(*itr);
+    }
+  }
+  return std::nullopt;
 }
 
 // Function: remove_dependency
