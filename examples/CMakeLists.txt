@@ -1,13 +1,13 @@
 list(APPEND TF_EXAMPLES
-  simple 
+  simple
   attach_data
   async
   async_module
   runtime_async
   dependent_async
-  observer 
-  subflow 
-  fibonacci 
+  observer
+  subflow
+  fibonacci
   condition
   multi_condition
   switch_case
@@ -16,10 +16,10 @@ list(APPEND TF_EXAMPLES
   for_loop
   if_else
   nested_if_else
-  visualization 
-  parallel_for 
+  visualization
+  parallel_for
   parallel_sort
-  parallel_reduce 
+  parallel_reduce
   inclusive_scan
   exclusive_scan
   pipeline
@@ -28,7 +28,7 @@ list(APPEND TF_EXAMPLES
   taskflow_pipeline
   parallel_graph_pipeline
   parallel_data_pipeline
-  run 
+  run
   corun
   runtime
   composition
@@ -38,6 +38,7 @@ list(APPEND TF_EXAMPLES
   subflow_exception
   worker_interface
   task_visitor
+  find_task
 )
 
 foreach(example IN LISTS TF_EXAMPLES)

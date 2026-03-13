@@ -2,14 +2,14 @@ enable_testing()
 
 include(${TF_3RD_PARTY_DIR}/doctest/doctest.cmake)
 
-list(APPEND TF_UNITTESTS 
-  test_utility 
+list(APPEND TF_UNITTESTS
+  test_utility
   test_wsq
   test_spsc
-  test_basics 
+  test_basics
   test_notifiers
-  test_work_stealing 
-  #test_serializer 
+  test_work_stealing
+  #test_serializer
   test_workers
   test_asyncs
   test_dependent_asyncs
@@ -31,6 +31,7 @@ list(APPEND TF_UNITTESTS
   test_pipelines
   test_scalable_pipelines
   test_data_pipelines
+  test_find_task
 )
 
 # we only do exception tests if sanitizer is not enabled
