@@ -38,6 +38,7 @@ list(APPEND TF_EXAMPLES
   subflow_exception
   worker_interface
   task_visitor
+  task_query
 )
 
 foreach(example IN LISTS TF_EXAMPLES)

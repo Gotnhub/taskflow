@@ -278,6 +278,44 @@ class Taskflow : public FlowBuilder {
   void for_each_task(V&& visitor) const;
 
   /**
+  @brief queries if a task with the given name exists in this taskflow
+
+  This method only queries level-one tasks and does not recursively search
+  into subflows or module tasks.
+
+  @param name the name of the task to query
+  @return @c true if a task with the given name exists; @c false otherwise
+
+  @code{.cpp}
+  tf::Taskflow taskflow;
+  taskflow.emplace([](){}).name("task1");
+  assert(taskflow.has_task("task1") == true);
+  assert(taskflow.has_task("task2") == false);
+  @endcode
+  */
+  bool has_task(std::string_view name) const;
+
+  /**
+  @brief finds the first task with the given name in this taskflow
+
+  This method only queries level-one tasks and does not recursively search
+  into subflows or module tasks. If multiple tasks have the same name,
+  the first encountered task is returned.
+
+  @param name the name of the task to find
+  @return a std::optional containing the task if found; std::nullopt otherwise
+
+  @code{.cpp}
+  tf::Taskflow taskflow;
+  taskflow.emplace([](){}).name("task1");
+  auto task = taskflow.find_task("task1");
+  assert(task.has_value() == true);
+  assert(task->name() == "task1");
+  @endcode
+  */
+  std::optional<Task> find_task(std::string_view name) const;
+
+  /**
   @brief removes dependencies that go from task @c from to task @c to
 
   @param from from task (dependent)
@@ -403,6 +441,26 @@ void Taskflow::for_each_task(V&& visitor) const {
   for(auto itr = _graph.begin(); itr != _graph.end(); ++itr) {
     visitor(Task(*itr));
   }
+}
+
+// Function: has_task
+inline bool Taskflow::has_task(std::string_view name) const {
+  for(auto itr = _graph.begin(); itr != _graph.end(); ++itr) {
+    if((*itr)->_name == name) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Function: find_task
+inline std::optional<Task> Taskflow::find_task(std::string_view name) const {
+  for(auto itr = _graph.begin(); itr != _graph.end(); ++itr) {
+    if((*itr)->_name == name) {
+      return Task(*itr);
+    }
+  }
+  return std::nullopt;
 }
 
 // Function: remove_dependency
