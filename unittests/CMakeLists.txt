@@ -31,6 +31,7 @@ list(APPEND TF_UNITTESTS
   test_pipelines
   test_scalable_pipelines
   test_data_pipelines
+  test_find_task
 )
 
 # we only do exception tests if sanitizer is not enabled
